@@ -1,12 +1,26 @@
+import { ArrowCircleDownIcon } from "@/src/svgs/ArrowCircleDownIcon";
+import { ArrowCircleUpIcon } from "@/src/svgs/ArrowCircleUpIcon";
 import { RightArrow } from "@/src/svgs/RightArrowIcon";
 import { colors } from "@/src/theme/colors";
 import { typography } from "@/src/theme/typography";
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-type Variant = "filled" | "outlined";
+type Variant = "filled" | "outlined" | "modal";
 
-export type Props = {
+type modalButtonProps = {
+  exitOrEntrance?: string;
+  centralized?: boolean;
+  justifyContent?:
+    | "center"
+    | "flex-start"
+    | "flex-end"
+    | "space-between"
+    | "space-around"
+    | "space-evenly";
+};
+
+export type Props = modalButtonProps & {
   placeholder: string;
   onPress: () => void;
   variant?: Variant;
@@ -20,12 +34,42 @@ export default function Button({
   variant = "filled",
   headline = "Default",
   arrow = false,
+  exitOrEntrance,
+  centralized,
+  justifyContent,
 }: Props) {
-  const isOutlinedButton = variant === "outlined";
+  // Justifica-content props simples. A prop centralized, se passada, tem prioridade se justifyContent não for definida.
+  const _justifyContent = justifyContent
+    ? justifyContent
+    : centralized
+    ? "center"
+    : undefined;
+
+  if (variant === "modal") {
+    return (
+      <View>
+        <TouchableOpacity
+          onPress={onPress}
+          style={[
+            styles.button,
+            styles.modal,
+            _justifyContent && { justifyContent: _justifyContent },
+          ]}
+        >
+          {exitOrEntrance === "exit" ? (
+            <ArrowCircleDownIcon color={colors.accent.red} size={30} />
+          ) : (
+            <ArrowCircleUpIcon color={colors.accent.brandLight} size={30} />
+          )}
+          <Text style={[styles.text, styles.modalText]}>{placeholder}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <View>
-      {isOutlinedButton ? (
+      {variant === "outlined" ? (
         <Text
           style={{
             fontSize: typography.textBase,
@@ -36,17 +80,18 @@ export default function Button({
           {headline}
         </Text>
       ) : null}
-      <Pressable
+      <TouchableOpacity
         onPress={onPress}
         style={[
           styles.button,
-          isOutlinedButton ? styles.outlined : styles.filled,
+          variant === "outlined" ? styles.outlined : styles.filled,
+          _justifyContent && { justifyContent: _justifyContent },
         ]}
       >
         <Text
           style={[
             styles.text,
-            isOutlinedButton ? styles.textOutlined : styles.textFilled,
+            variant === "outlined" ? styles.textOutlined : styles.textFilled,
           ]}
         >
           {placeholder}
@@ -54,10 +99,12 @@ export default function Button({
         {arrow ? (
           <RightArrow
             size={22}
-            color={isOutlinedButton ? colors.accent.brand : colors.text.label}
+            color={
+              variant === "outlined" ? colors.accent.brand : colors.text.label
+            }
           />
         ) : null}
-      </Pressable>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -68,8 +115,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 6,
     alignItems: "center",
-    justifyContent: "space-between",
-    minWidth: 120,
+    width: "100%",
     flexDirection: "row",
   },
   filled: {
@@ -79,6 +125,12 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
     borderWidth: 1.5,
     borderColor: colors.accent.brand,
+    justifyContent: "space-between",
+  },
+  modal: {
+    backgroundColor: colors.background.tertiary,
+    justifyContent: "center",
+    gap: 10,
   },
   text: {
     fontWeight: "bold",
@@ -91,4 +143,5 @@ const styles = StyleSheet.create({
   textOutlined: {
     color: colors.accent.brand,
   },
+  modalText: { color: colors.text.heading },
 });

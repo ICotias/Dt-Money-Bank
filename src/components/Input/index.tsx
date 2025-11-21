@@ -5,16 +5,17 @@ import { MailIcon } from "@/src/svgs/MailIcon";
 import { colors } from "@/src/theme/colors";
 import { typography } from "@/src/theme/typography";
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Text, TextInput, TouchableOpacity, View } from "react-native";
 
-type IconVariant = "mail" | "lock" | "other";
+type IconVariant = "mail" | "lock" | "modal" | "other";
 
 type Props = {
-  headline: string;
+  headline?: string;
   placeHolder: string;
   isPassword?: boolean;
-  icon?: IconVariant;
+  icon?: IconVariant | null;
   otherIcon?: React.JSX.Element;
+  variant?: "default" | "modal";
 };
 
 function getIcon(icon: IconVariant, otherIcon?: React.JSX.Element) {
@@ -36,8 +37,47 @@ export default function Input({
   isPassword = false,
   icon = "mail",
   otherIcon,
+  variant = "default",
 }: Props) {
   const [secureText, setSecureText] = useState(isPassword);
+
+  if (variant === "modal") {
+    return (
+      <View
+        style={{
+          backgroundColor: colors.background.primary,
+          borderRadius: 8,
+          flexDirection: "row",
+          alignItems: "center",
+          paddingHorizontal: 16,
+          paddingVertical: 8,
+          marginVertical: 8,
+        }}
+      >
+        <TextInput
+          style={{
+            flex: 1,
+            fontSize: typography.textBase,
+            color: colors.text.heading,
+            paddingVertical: 8,
+          }}
+          placeholder={placeHolder}
+          placeholderTextColor={colors.text.span}
+          secureTextEntry={secureText}
+          autoCapitalize="none"
+        />
+        {isPassword ? (
+          <TouchableOpacity onPress={() => setSecureText((prev) => !prev)}>
+            {secureText ? (
+              <EyeClosedIcon size={24} color={colors.text.span} />
+            ) : (
+              <EyeIcon size={24} color={colors.text.span} />
+            )}
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    );
+  }
 
   return (
     <>
@@ -62,7 +102,7 @@ export default function Input({
           height: 50,
         }}
       >
-        {getIcon(icon, otherIcon)}
+        {icon ? getIcon(icon, otherIcon) : null}
         <View style={{ width: "77%", paddingHorizontal: 10 }}>
           <TextInput
             style={{
@@ -76,13 +116,13 @@ export default function Input({
           />
         </View>
         {isPassword ? (
-          <Pressable onPress={() => setSecureText((prev) => !prev)}>
+          <TouchableOpacity onPress={() => setSecureText((prev) => !prev)}>
             {secureText ? (
               <EyeClosedIcon size={28} color={colors.text.span} />
             ) : (
               <EyeIcon size={28} color={colors.text.span} />
             )}
-          </Pressable>
+          </TouchableOpacity>
         ) : null}
       </View>
     </>

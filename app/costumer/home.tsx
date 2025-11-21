@@ -1,5 +1,6 @@
 import Button from "@/src/components/Button";
 import IgniteLogo from "@/src/components/IgniteLogo";
+import Input from "@/src/components/Input";
 import Spacer from "@/src/components/Spacer";
 import {
   TransactionCardList,
@@ -10,27 +11,25 @@ import {
   TransactionProps,
 } from "@/src/components/TransactionCarousselCard";
 import { TransactionsFilter } from "@/src/components/TransactionsFilter";
+import { CloseIcon } from "@/src/svgs/CloseIcon";
 import { LeaveIcon } from "@/src/svgs/LeaveIcon";
 import { colors } from "@/src/theme/colors";
 import { typography } from "@/src/theme/typography";
 import { router } from "expo-router";
-import React from "react";
-import { Alert, FlatList, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-/**
- * A explicação do erro:
- *
- * Esse erro ocorre porque o FlatList espera que cada item tenha um valor `key` único.
- * No seu código você usou `keyExtractor={(index) => index.toString()}`, mas o parâmetro
- * passado é na verdade o "item", não o índice. Então, fazer `index.toString()` está resultando
- * em `[object Object]`, que não é único, causando o erro.
- *
- * O correto é usar a assinatura: keyExtractor={(item, index) => algumaStringUnica}
- * Por exemplo, pode usar index, ou algum campo único do item (como título, id, etc)
- */
+import React, { useState } from "react";
+import {
+  FlatList,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home() {
+  const [modalVisible, setModalVisible] = useState(false);
+
   const list: TransactionCardListProps[] = [
     {
       title: "Salário",
@@ -74,47 +73,93 @@ export default function Home() {
   const numberOfListItems = list.length;
 
   return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: colors.background.primary,
-        paddingHorizontal: 24,
-        paddingTop: 20,
-      }}
-    >
+    <SafeAreaView style={styles.safeArea}>
+      <SafeAreaProvider>
+        <SafeAreaView style={styles.centeredView}>
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={modalVisible}
+            backdropColor={"rgba(32, 32, 36, 0.9)"}
+          >
+            <View style={styles.centeredView}>
+              <View style={styles.modalView}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    marginBottom: 20,
+                  }}
+                >
+                  <Text style={styles.modalText}>Nova Transação</Text>
+                  <TouchableOpacity onPress={() => setModalVisible(false)}>
+                    <CloseIcon size={30} color={colors.text.span} />
+                  </TouchableOpacity>
+                </View>
+                <Input placeHolder="Descrição" icon={null} variant="modal" />
+                <Input placeHolder="Preço" icon={null} variant="modal" />
+                <Input placeHolder="Categoria" icon={null} variant="modal" />
+                <View
+                  style={{
+                    flexDirection: "row",
+                    paddingVertical: 15,
+                    paddingHorizontal: 76,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    gap: 5,
+                  }}
+                >
+                  <Button
+                    placeholder="Entrada"
+                    variant="modal"
+                    onPress={() => {}}
+                  />
+                  <Button
+                    exitOrEntrance="exit"
+                    placeholder="Saída"
+                    variant="modal"
+                    onPress={() => {}}
+                  />
+                </View>
+                <View
+                  style={{
+                    marginBottom: 20,
+                    paddingHorizontal: 8,
+                    paddingVertical: 25,
+                  }}
+                >
+                  <Button
+                    placeholder="Cadastrar"
+                    onPress={() => {}}
+                    centralized
+                  />
+                </View>
+              </View>
+            </View>
+          </Modal>
+        </SafeAreaView>
+      </SafeAreaProvider>
+
       <View>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <View style={{ gap: 15 }}>
+        <View style={styles.headerContainer}>
+          <View style={styles.userInfo}>
             <IgniteLogo size={30} fontSize={20} />
             <TouchableOpacity
               onPress={() => router.navigate("/auth/login")}
-              style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+              style={styles.logOutContainer}
             >
               <LeaveIcon size={20} color={colors.text.span} />
-              <Text
-                style={{
-                  color: colors.text.span,
-                  fontSize: typography.textSm,
-                }}
-              >
-                Sair da conta
-              </Text>
+              <Text style={styles.logOutText}>Sair da conta</Text>
             </TouchableOpacity>
           </View>
 
           <Button
             placeholder="Nova transação"
-            onPress={() => {
-              Alert.alert("Nova transação feita com sucesso");
-            }}
+            onPress={() => setModalVisible(true)}
           />
         </View>
+
         <Spacer space={typography.text2Xl} />
 
         <FlatList
@@ -149,3 +194,51 @@ export default function Home() {
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background.primary,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+  },
+  centeredView: {
+    justifyContent: "flex-end",
+    flex: 1,
+  },
+  modalView: {
+    backgroundColor: colors.background.secondary,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingVertical: 20,
+    paddingHorizontal: 24,
+  },
+  modalText: {
+    fontSize: typography.textXl,
+    color: colors.text.heading,
+    fontWeight: "700",
+  },
+  textStyle: {
+    color: "white",
+    fontWeight: "bold",
+    textAlign: "center",
+    fontSize: typography.textBase,
+  },
+  headerContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  userInfo: {
+    gap: 15,
+  },
+  logOutContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  logOutText: {
+    color: colors.text.span,
+    fontSize: typography.textSm,
+  },
+});

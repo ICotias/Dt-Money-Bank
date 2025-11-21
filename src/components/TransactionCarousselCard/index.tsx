@@ -1,4 +1,4 @@
-import { ArrowDown } from "@/src/svgs/ArrowDown";
+import { ArrowCircleDownIcon } from "@/src/svgs/ArrowCircleDownIcon";
 import { DolarSignIcon } from "@/src/svgs/DolarSignIcon";
 import { colors } from "@/src/theme/colors";
 import { typography } from "@/src/theme/typography";
@@ -59,7 +59,7 @@ export function TransactionCarousselCard({
               padding: 5,
             }}
           >
-            <ArrowDown size={14} color={colors.accent.red} />
+            <ArrowCircleDownIcon size={14} color={colors.accent.red} />
           </View>
         ) : (
           <DolarSignIcon color={colors.text.label} />

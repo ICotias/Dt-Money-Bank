@@ -1,4 +1,4 @@
-import { ArrowDown } from "@/src/svgs/ArrowDown";
+import { ArrowDown } from "@/src/svgs/ArrowCircleDownIcon";
 import { DolarSignIcon } from "@/src/svgs/DolarSignIcon";
 import { colors } from "@/src/theme/colors";
 import { typography } from "@/src/theme/typography";
